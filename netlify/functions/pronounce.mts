@@ -86,7 +86,7 @@ export default async (req: Request, _context: Context) => {
     });
   }
 
-  const { word, sentence } = await req.json();
+  const { word, sentence, force } = await req.json();
 
   if (!word) {
     return new Response(JSON.stringify({ error: "word is required" }), {
@@ -103,7 +103,7 @@ export default async (req: Request, _context: Context) => {
     if (!text) continue;
 
     const key = makeKey(text);
-    const cached = await store.get(key);
+    const cached = force ? null : await store.get(key);
 
     if (cached) {
       result[field] = cached;
