@@ -1,4 +1,6 @@
 .env
+node_modules/
+.netlify/
 pronunciations.db
 __pycache__/
 *.pyc
