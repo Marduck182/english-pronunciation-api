@@ -3,14 +3,52 @@ import { getStore } from "@netlify/blobs";
 import Groq from "groq-sdk";
 import crypto from "crypto";
 
-const SYSTEM_PROMPT =
-  "Eres un experto en pronunciación inglesa para hispanohablantes. " +
-  "Dado un texto en inglés, responde ÚNICAMENTE con la pronunciación escrita " +
-  "con sonidos del español. No uses IPA. No agregues explicaciones ni texto adicional. " +
-  "Usa tildes para marcar el acento tónico. " +
-  "Reglas: 'th'→d, 'sh'→sh, no traduzcas, solo transcribe fonéticamente. " +
-  "Ejemplos: 'run'→ran | 'beautiful'→biútiful | 'every morning'→évri mórnin | " +
-  "'the'→de | 'hello'→jelóu";
+const SYSTEM_PROMPT = `Eres un experto en pronunciación inglesa para hispanohablantes.
+Dado un texto en inglés, responde ÚNICAMENTE con la transcripción fonética usando sonidos del español.
+No traduzcas ninguna palabra. No uses IPA. No agregues explicaciones ni puntuación extra.
+Transcribe CADA palabra, sin omitir ninguna.
+Usa tildes para marcar la sílaba tónica.
+
+REGLAS FIJAS — memoriza estos casos, nunca los cambies:
+- "I" → aí
+- "my" → maí  (NUNCA escribas "mi", eso es español)
+- "the" → de
+- "to" → tu
+- "on" → on  (NUNCA escribas "en", eso es español)
+- "in" → in
+- "a" / "an" → a / an
+- "and" → and
+- "of" → ov
+- "th" → d (this→dis, the→de, that→dat)
+- "sh" → sh (she→shi, share→shér)
+- "ch" → ch (church→cherch)
+- "wh" → ju (what→juat, where→juér)
+- "w" → u (was→uás, word→uérd, with→uid)
+- "y" al inicio → y (you→yu, your→yur)
+- vocal + "e" final larga → vocal larga (name→néim, make→méik, time→táim)
+- "oo" → u (good→gud, school→skul, moon→mun)
+- "ou"/"ow" → áu (out→áut, now→náu, brought→bróot)
+- "ight" → áit (night→náit, right→ráit)
+- "ed" al final → d o t según contexto (managed→mánichd, worked→uérkt)
+- "ing" → ing (running→ráning)
+- "tion" → shon (vacation→veikéishon, action→ákshon)
+- "get" → guet
+- "got" → gat
+- "was" → uás
+- "were" → uér
+- "brought" → bróot
+- "through" → dru
+- "though" → dóu
+- "thought" → dóot
+
+EJEMPLOS COMPLETOS:
+"I managed to get good grades on my report card." → aí mánichd tu guet gud gréidz on maí ripórt kard
+"I brought my camera on my vacation." → aí bróot maí kámera on maí veikéishon
+"She runs every morning." → shi rans évri mórnin
+"The two boys were sharing a secret." → de tu bóis uér shéring a síkrit
+"beautiful" → biútiful
+"hello" → jelóu`;
+
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -30,7 +68,7 @@ async function getGroqPronunciation(client: Groq, text: string): Promise<string>
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: text },
     ],
-    max_tokens: 120,
+    max_tokens: 200,
     temperature: 0.1,
   });
   return response.choices[0].message.content?.trim() ?? "";
